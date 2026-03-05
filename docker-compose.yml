@@ -1,0 +1,58 @@
+services:
+  php:
+    build:
+      context: .
+      dockerfile: .docker/php/Dockerfile
+    container_name: pim_php
+    volumes:
+      - .:/var/www/html
+      - ./var:/var/www/html/var
+    environment:
+      APP_ENV: dev
+      APP_SECRET: ${APP_SECRET:-changeme_in_production}
+      DATABASE_URL: mysql://pim_user:pim_pass@db:3306/pim_db?serverVersion=8.0&charset=utf8mb4
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - pim_network
+
+  nginx:
+    image: nginx:1.25-alpine
+    container_name: pim_nginx
+    ports:
+      - "8080:80"
+    volumes:
+      - .:/var/www/html
+      - ./.docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - php
+    networks:
+      - pim_network
+
+  db:
+    image: mysql:8.0
+    container_name: pim_db
+    environment:
+      MYSQL_DATABASE: pim_db
+      MYSQL_USER: pim_user
+      MYSQL_PASSWORD: pim_pass
+      MYSQL_ROOT_PASSWORD: root_password
+    ports:
+      - "3307:3306"
+    volumes:
+      - pim_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "pim_user", "-ppim_pass"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - pim_network
+
+networks:
+  pim_network:
+    driver: bridge
+
+volumes:
+  pim_db_data:
