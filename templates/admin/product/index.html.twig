@@ -1,0 +1,107 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Products{% endblock %}
+{% block page_title %}Products{% endblock %}
+
+{% block topbar_actions %}
+    <div style="display:flex;gap:8px">
+        <a href="{{ path('admin_product_import') }}" class="btn btn-outline btn-sm">↑ Import</a>
+        <a href="{{ path('admin_product_export') }}" class="btn btn-outline btn-sm">↓ Export</a>
+        <a href="{{ path('admin_product_new') }}" class="btn btn-primary btn-sm">+ New Product</a>
+    </div>
+{% endblock %}
+
+{% block content %}
+{# ── Filter bar ──────────────────────────────────────────────── #}
+<form method="get" class="filter-bar">
+    <input type="text" name="search" class="form-control" placeholder="Search name / SKU…" value="{{ filters.search ?? '' }}">
+    <select name="status" class="form-control">
+        <option value="">All statuses</option>
+        {% for s in ['active', 'inactive', 'draft'] %}
+            <option value="{{ s }}" {% if (filters.status ?? '') == s %}selected{% endif %}>
+                {{ s|capitalize }} ({{ status_counts[s] ?? 0 }})
+            </option>
+        {% endfor %}
+    </select>
+    <select name="category" class="form-control">
+        <option value="">All categories</option>
+        {% for cat in categories %}
+            <option value="{{ cat.id }}" {% if (filters.category ?? 0) == cat.id %}selected{% endif %}>
+                {{ cat.parent ? '  └ ' : '' }}{{ cat.name }}
+            </option>
+        {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+    {% if filters is not empty %}
+        <a href="{{ path('admin_product_index') }}" class="btn btn-outline btn-sm">Clear</a>
+    {% endif %}
+</form>
+
+{# ── Table ───────────────────────────────────────────────────── #}
+<div class="card">
+    <div class="card-header">
+        {{ total }} product{{ total != 1 ? 's' : '' }}
+    </div>
+    <div class="card-body" style="padding:0">
+        {% if products is empty %}
+            <p style="padding:20px;color:#6c757d">No products found.</p>
+        {% else %}
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>SKU</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                        <th>Status</th>
+                        <th>Category</th>
+                        <th>Updated</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for product in products %}
+                    <tr>
+                        <td><a href="{{ path('admin_product_show', {id: product.id}) }}">{{ product.name }}</a></td>
+                        <td><code>{{ product.sku }}</code></td>
+                        <td>{% if product.price %}${{ product.price }}{% else %}—{% endif %}</td>
+                        <td>{{ product.stock }}</td>
+                        <td><span class="badge badge-{{ product.status }}">{{ product.status }}</span></td>
+                        <td>{{ product.category ? product.category.name : '—' }}</td>
+                        <td>{{ product.updatedAt|date('M j, Y') }}</td>
+                        <td class="actions">
+                            <a href="{{ path('admin_product_edit', {id: product.id}) }}" class="btn btn-outline btn-sm">Edit</a>
+                            <form method="post" action="{{ path('admin_product_delete', {id: product.id}) }}" style="display:inline" onsubmit="return confirm('Delete this product?')">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete_product_' ~ product.id) }}">
+                                <button type="submit" class="btn btn-danger btn-sm">Del</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </div>
+</div>
+
+{# ── Pagination ──────────────────────────────────────────────── #}
+{% if pages > 1 %}
+<div class="pagination" style="margin-top:8px">
+    {% if page > 1 %}
+        <a href="{{ path('admin_product_index', filters|merge({page: page - 1})) }}">‹</a>
+    {% endif %}
+    {% for p in 1..pages %}
+        {% if p == page %}
+            <span class="current">{{ p }}</span>
+        {% elseif p == 1 or p == pages or (p >= page - 2 and p <= page + 2) %}
+            <a href="{{ path('admin_product_index', filters|merge({page: p})) }}">{{ p }}</a>
+        {% elseif p == page - 3 or p == page + 3 %}
+            <span>…</span>
+        {% endif %}
+    {% endfor %}
+    {% if page < pages %}
+        <a href="{{ path('admin_product_index', filters|merge({page: page + 1})) }}">›</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

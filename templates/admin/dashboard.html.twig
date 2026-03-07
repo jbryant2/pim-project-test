@@ -1,0 +1,65 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="stats-grid">
+    {% set total_products = (status_counts.active ?? 0) + (status_counts.inactive ?? 0) + (status_counts.draft ?? 0) %}
+    <div class="stat-card">
+        <div class="stat-value">{{ total_products }}</div>
+        <div class="stat-label">Total Products</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value" style="color:#0a5239">{{ status_counts.active ?? 0 }}</div>
+        <div class="stat-label">Active</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value" style="color:#664d03">{{ status_counts.draft ?? 0 }}</div>
+        <div class="stat-label">Draft</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value" style="color:#41464b">{{ status_counts.inactive ?? 0 }}</div>
+        <div class="stat-label">Inactive</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ category_count }}</div>
+        <div class="stat-label">Categories</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        Recently Updated Products
+        <a href="{{ path('admin_product_index') }}" class="btn btn-outline btn-sm">View all</a>
+    </div>
+    <div class="card-body" style="padding:0">
+        {% if recent_products is empty %}
+            <p style="padding:16px;color:#6c757d">No products yet. <a href="{{ path('admin_product_new') }}">Add your first product</a>.</p>
+        {% else %}
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>SKU</th>
+                        <th>Status</th>
+                        <th>Category</th>
+                        <th>Updated</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for product in recent_products %}
+                    <tr>
+                        <td><a href="{{ path('admin_product_show', {id: product.id}) }}">{{ product.name }}</a></td>
+                        <td><code>{{ product.sku }}</code></td>
+                        <td><span class="badge badge-{{ product.status }}">{{ product.status }}</span></td>
+                        <td>{{ product.category ? product.category.name : '—' }}</td>
+                        <td>{{ product.updatedAt|date('M j, Y') }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

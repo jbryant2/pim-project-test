@@ -1,0 +1,68 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ product.name }}{% endblock %}
+{% block page_title %}{{ product.name }}{% endblock %}
+
+{% block topbar_actions %}
+    <div style="display:flex;gap:8px">
+        <a href="{{ path('admin_product_edit', {id: product.id}) }}" class="btn btn-primary btn-sm">Edit</a>
+        <a href="{{ path('admin_product_index') }}" class="btn btn-outline btn-sm">← Back</a>
+    </div>
+{% endblock %}
+
+{% block content %}
+<div style="display:grid;grid-template-columns:2fr 1fr;gap:20px">
+    <div>
+        <div class="card">
+            <div class="card-header">Product Details</div>
+            <div class="card-body">
+                <table class="table">
+                    <tr><th style="width:160px">Name</th><td>{{ product.name }}</td></tr>
+                    <tr><th>SKU</th><td><code>{{ product.sku }}</code></td></tr>
+                    <tr><th>Status</th><td><span class="badge badge-{{ product.status }}">{{ product.status }}</span></td></tr>
+                    <tr><th>Price</th><td>{% if product.price %}${{ product.price }}{% else %}<em style="color:#6c757d">Not set</em>{% endif %}</td></tr>
+                    <tr><th>Stock</th><td>{{ product.stock }}</td></tr>
+                    <tr><th>Category</th><td>{{ product.category ? product.category.name : '—' }}</td></tr>
+                    <tr><th>Description</th><td>{{ product.description ?? '—' }}</td></tr>
+                    <tr><th>Created</th><td>{{ product.createdAt|date('Y-m-d H:i') }}</td></tr>
+                    <tr><th>Updated</th><td>{{ product.updatedAt|date('Y-m-d H:i') }}</td></tr>
+                </table>
+            </div>
+        </div>
+
+        {% if product.attributes is not empty %}
+        <div class="card">
+            <div class="card-header">Custom Attributes</div>
+            <div class="card-body">
+                <table class="table">
+                {% for key, value in product.attributes %}
+                    <tr><th>{{ key }}</th><td>{{ value }}</td></tr>
+                {% endfor %}
+                </table>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div>
+        <div class="card">
+            <div class="card-header">Actions</div>
+            <div class="card-body" style="display:flex;flex-direction:column;gap:8px">
+                <a href="{{ path('admin_product_edit', {id: product.id}) }}" class="btn btn-primary">Edit Product</a>
+                <form method="post" action="{{ path('admin_product_delete', {id: product.id}) }}" onsubmit="return confirm('Permanently delete this product?')">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete_product_' ~ product.id) }}">
+                    <button type="submit" class="btn btn-danger" style="width:100%">Delete Product</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">API Reference</div>
+            <div class="card-body">
+                <p style="font-size:12px;color:#6c757d;margin-bottom:8px">REST endpoint for this product:</p>
+                <code style="font-size:12px;word-break:break-all">/api/products/{{ product.id }}</code>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
