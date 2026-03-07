@@ -1,0 +1,53 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Categories{% endblock %}
+{% block page_title %}Categories{% endblock %}
+
+{% block topbar_actions %}
+    <a href="{{ path('admin_category_new') }}" class="btn btn-primary btn-sm">+ New Category</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">Category Tree</div>
+    <div class="card-body">
+        {% if tree is empty %}
+            <p style="color:#6c757d">No categories yet.</p>
+        {% else %}
+            <div class="tree">
+                <ul>
+                {% for root in tree %}
+                    {{ _self.render_node(root) }}
+                {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% macro render_node(category) %}
+<li>
+    <div class="tree-node">
+        <strong>{{ category.name }}</strong>
+        {% if category.slug %}
+            <small style="color:#6c757d">/ {{ category.slug }}</small>
+        {% endif %}
+        <span class="badge badge-inactive">{{ category.products|length }} products</span>
+        <div class="tree-actions">
+            <a href="{{ path('admin_category_edit', {id: category.id}) }}" class="btn btn-outline btn-sm">Edit</a>
+            <form method="post" action="{{ path('admin_category_delete', {id: category.id}) }}" style="display:inline" onsubmit="return confirm('Delete this category?')">
+                <input type="hidden" name="_token" value="{{ csrf_token('delete_category_' ~ category.id) }}">
+                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+            </form>
+        </div>
+    </div>
+    {% if category.children|length > 0 %}
+        <ul>
+        {% for child in category.children %}
+            {{ _self.render_node(child) }}
+        {% endfor %}
+        </ul>
+    {% endif %}
+</li>
+{% endmacro %}
+{% endblock %}
