@@ -1,0 +1,6 @@
+name,sku,description,price,stock,status,category_name,colour,brand
+Wireless Headphones Pro,WHP-001,"Premium noise-cancelling over-ear headphones.",79.99,50,active,Electronics,Black,SoundCore
+USB-C Hub 7-Port,HUB-007,"Expand your laptop with 7 ports.",34.99,120,active,Electronics,Silver,HubMax
+Leather Notebook A5,NB-A5,"Premium leather-bound dotted notebook.",12.50,200,active,Stationery,Brown,PaperCo
+Standing Desk Converter,DSK-CONV,"Height-adjustable desk riser.",249.00,15,active,,Grey,ErgoDesk
+Yoga Mat Premium,YOG-MAT,"6mm thick non-slip eco mat.",45.00,60,draft,,Purple,ZenFit
