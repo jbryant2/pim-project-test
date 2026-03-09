@@ -1,0 +1,65 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Import Products{% endblock %}
+{% block page_title %}Import Products (CSV){% endblock %}
+
+{% block topbar_actions %}
+    <a href="{{ path('admin_product_index') }}" class="btn btn-outline btn-sm">← Back</a>
+{% endblock %}
+
+{% block content %}
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+    <div class="card">
+        <div class="card-header">Upload CSV File</div>
+        <div class="card-body">
+            {{ form_start(form, {attr: {enctype: 'multipart/form-data'}}) }}
+
+            <div class="form-group">
+                {{ form_label(form.csvFile, null, {label_attr: {class: 'form-label'}}) }}
+                {{ form_widget(form.csvFile, {attr: {class: 'form-control'}}) }}
+                {% if form.csvFile.vars.help %}
+                    <div class="form-help">{{ form.csvFile.vars.help }}</div>
+                {% endif %}
+                {% if form.csvFile.vars.errors|length %}
+                    <div class="form-error">{{ form_errors(form.csvFile) }}</div>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="btn btn-primary">Import</button>
+            {{ form_end(form) }}
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">CSV Format Guide</div>
+        <div class="card-body">
+            <p style="margin-bottom:12px;font-size:13px">The first row must be the header. Supported columns:</p>
+            <table class="table" style="font-size:12.5px">
+                <thead><tr><th>Column</th><th>Required</th><th>Notes</th></tr></thead>
+                <tbody>
+                    <tr><td><code>name</code></td><td>Yes</td><td>Product display name</td></tr>
+                    <tr><td><code>sku</code></td><td>Yes</td><td>Unique identifier (upsert key)</td></tr>
+                    <tr><td><code>description</code></td><td>No</td><td>Long text</td></tr>
+                    <tr><td><code>price</code></td><td>No</td><td>Decimal (e.g. 29.99)</td></tr>
+                    <tr><td><code>stock</code></td><td>No</td><td>Integer ≥ 0</td></tr>
+                    <tr><td><code>status</code></td><td>No</td><td>active / inactive / draft</td></tr>
+                    <tr><td><code>category_name</code></td><td>No</td><td>Must match an existing category</td></tr>
+                    <tr><td><em>any other column</em></td><td>No</td><td>Saved as a custom attribute</td></tr>
+                </tbody>
+            </table>
+
+            <p style="margin-top:12px;font-size:12px;color:#6c757d">
+                Rows with an existing SKU are <strong>updated</strong> (upsert), not duplicated.
+            </p>
+
+            <details style="margin-top:12px">
+                <summary style="cursor:pointer;font-size:13px;font-weight:600">Example CSV</summary>
+                <pre style="margin-top:8px;padding:12px;background:#f8f9fa;border-radius:4px;font-size:11.5px;overflow-x:auto">name,sku,price,stock,status,category_name,colour
+Wireless Headphones Pro,WHP-001,79.99,50,active,Electronics,Black
+USB-C Hub 7-Port,HUB-007,34.99,120,active,Electronics,Silver
+Leather Notebook A5,NB-A5,12.50,200,active,Stationery,Brown</pre>
+            </details>
+        </div>
+    </div>
+</div>
+{% endblock %}

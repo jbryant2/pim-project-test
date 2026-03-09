@@ -1,0 +1,56 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Import Result{% endblock %}
+{% block page_title %}Import Result{% endblock %}
+
+{% block topbar_actions %}
+    <div style="display:flex;gap:8px">
+        <a href="{{ path('admin_product_import') }}" class="btn btn-outline btn-sm">Import Another</a>
+        <a href="{{ path('admin_product_index') }}" class="btn btn-primary btn-sm">View Products</a>
+    </div>
+{% endblock %}
+
+{% block content %}
+<div class="stats-grid" style="max-width:400px">
+    <div class="stat-card">
+        <div class="stat-value" style="color:#0a5239">{{ result.successCount }}</div>
+        <div class="stat-label">Imported</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value" style="color:{% if result.errorCount > 0 %}#842029{% else %}#0a5239{% endif %}">{{ result.errorCount }}</div>
+        <div class="stat-label">Errors</div>
+    </div>
+</div>
+
+{% if result.successes is not empty %}
+<div class="card">
+    <div class="card-header">Successfully Imported ({{ result.successCount }})</div>
+    <div class="card-body" style="padding:0">
+        <table class="table">
+            <thead><tr><th>Row</th><th>SKU</th></tr></thead>
+            <tbody>
+            {% for s in result.successes %}
+                <tr><td>{{ s.row }}</td><td><code>{{ s.sku }}</code></td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+{% if result.errors is not empty %}
+<div class="card">
+    <div class="card-header" style="color:#842029">Errors ({{ result.errorCount }})</div>
+    <div class="card-body" style="padding:0">
+        <table class="table">
+            <thead><tr><th>Row</th><th>Error</th></tr></thead>
+            <tbody>
+            {% for e in result.errors %}
+                <tr><td>{{ e.row }}</td><td>{{ e.message }}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
