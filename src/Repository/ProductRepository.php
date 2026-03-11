@@ -16,6 +16,7 @@ use Doctrine\Persistence\ManagerRegistry;
 class ProductRepository extends ServiceEntityRepository
 {
     private const DEFAULT_PAGE_SIZE = 25;
+    private const MAX_PAGE_SIZE = 100;
 
     public function __construct(ManagerRegistry $registry)
     {
@@ -30,6 +31,8 @@ class ProductRepository extends ServiceEntityRepository
      */
     public function findPaginated(int $page = 1, int $pageSize = self::DEFAULT_PAGE_SIZE, array $filters = []): array
     {
+        $pageSize = min($pageSize, self::MAX_PAGE_SIZE);
+
         $qb = $this->buildFilteredQuery($filters)
             ->orderBy('p.updatedAt', 'DESC')
             ->setFirstResult(($page - 1) * $pageSize)
