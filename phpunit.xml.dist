@@ -12,6 +12,14 @@
         <server name="SHELL_VERBOSITY" value="-1"/>
         <server name="SYMFONY_PHPUNIT_REMOVE" value=""/>
         <server name="SYMFONY_PHPUNIT_VERSION" value="11.0"/>
+
+        <!-- ###+ symfony/framework-bundle ### -->
+        <env name="APP_SECRET" value="test_secret_not_used_in_production"/>
+        <!-- ###- symfony/framework-bundle ### -->
+
+        <!-- ###+ doctrine/doctrine-bundle ### -->
+        <env name="DATABASE_URL" value="mysql://pim_user:pim_pass@db:3306/pim_db?serverVersion=8.0&amp;charset=utf8mb4"/>
+        <!-- ###- doctrine/doctrine-bundle ### -->
     </php>
 
     <testsuites>
